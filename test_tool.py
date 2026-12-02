@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import tempfile
 import subprocess
 import sys
@@ -34,3 +35,13 @@ class RedactionTests(unittest.TestCase):
             out.write_text("existing")
             self.assertEqual(subprocess.run(command, capture_output=True).returncode, 2)
             self.assertEqual(out.read_text(), "existing")
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits")
+    def test_output_private_even_with_permissive_umask(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input"
+            source.write_text("routine event")
+            out = Path(tmp) / "review"
+            subprocess.run([sys.executable, str(Path(__file__).with_name("tool.py")),
+                            str(source), str(out)], umask=0, check=True)
+            self.assertEqual(out.stat().st_mode & 0o777, 0o600)

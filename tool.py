@@ -1,5 +1,6 @@
 """Mask selected credential patterns in UTF-8 logs before manual review."""
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -18,6 +19,10 @@ def redact(line):
     return TOKEN.sub("[REDACTED]", line)
 
 
+def private_output(path, flags):
+    return os.open(path, flags, 0o600)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -26,7 +31,7 @@ def main():
     created = False
     try:
         with args.source.open(encoding="utf-8", newline="") as source:
-            with args.destination.open("x", encoding="utf-8", newline="") as destination:
+            with open(args.destination, "x", encoding="utf-8", newline="", opener=private_output) as destination:
                 created = True
                 for line in source:
                     destination.write(redact(line))
