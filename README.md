@@ -1,5 +1,25 @@
 # Incident Log Redactor
 
+Create a separate incident-log copy for manual review. Use a fresh destination path for every run.
+
+## Use in CI or automation
+
+From the repository root, run the bundled example:
+
+```sh
+python3 tool.py examples/incident.log.txt review.log
+```
+
+Contents of the review copy:
+
+```text
+2028-02-28T10:14:00Z sample request id=17
+Authorization: Bearer [REDACTED]
+path=/api/status?api_key="[REDACTED]"&verbose=1
+```
+
+## Usage details
+
 Create a local review copy of an incident log with common credentials masked. The command streams UTF-8 text one line at a time, preserves line endings and refuses to overwrite an existing destination. Requires Python 3.9+.
 
     python3 tool.py examples/incident.log.txt review.log
