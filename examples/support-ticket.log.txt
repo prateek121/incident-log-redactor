@@ -1,0 +1,4 @@
+GET /status HTTP 200
+Authorization: Bearer private-auth
+path=/api?api_key=private-key&verbose=1
+context=local-only-manual-review
